@@ -6,7 +6,7 @@
   <link href="http://titanxxh.com/en/atom.xml" rel="self"/>
   
   <link href="http://titanxxh.com/en/"/>
-  <updated>2026-11-25T15:40:19.649Z</updated>
+  <updated>2026-12-07T14:47:04.649Z</updated>
   <id>http://titanxxh.com/en/</id>
   
   <author>
@@ -15,6 +15,33 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>[Open Agricola Development Diary] EP 9: Rehearsing Every Draw Before Rolling</title>
+    <link href="http://titanxxh.com/en/2026/12/06/rehearsing-every-draw-before-rolling/"/>
+    <id>http://titanxxh.com/en/2026/12/06/rehearsing-every-draw-before-rolling/</id>
+    <published>2026-12-05T16:00:00.000Z</published>
+    <updated>2026-12-07T14:47:04.649Z</updated>
+    
+    
+    <summary type="html">Two clay short of a mandatory renovation, I&#39;m counting on Paper Knife to draw an occupation that covers the gap. Since you can&#39;t rewind a draw and the server shouldn&#39;t guess, I added Outcome Rehearsal.</summary>
+    
+    
+    
+    <category term="Board Games &amp; Hobbies" scheme="http://titanxxh.com/en/categories/board-games-hobbies/"/>
+    
+    <category term="Board Game Reflections" scheme="http://titanxxh.com/en/categories/board-games-hobbies/board-game-reflections/"/>
+    
+    
+    <category term="Agricola" scheme="http://titanxxh.com/en/tags/agricola/"/>
+    
+    <category term="Open Agricola" scheme="http://titanxxh.com/en/tags/open-agricola/"/>
+    
+    <category term="Software Architecture" scheme="http://titanxxh.com/en/tags/software-architecture/"/>
+    
+    <category term="Development Diary" scheme="http://titanxxh.com/en/tags/development-diary/"/>
+    
+  </entry>
   
   <entry>
     <title>[Open Agricola Development Diary] EP 8: Letting the Workshop Agent Write Its Own Cards</title>
@@ -432,6 +459,8 @@
     <category term="Technology &amp; Development" scheme="http://titanxxh.com/en/categories/technology-development/"/>
     
     
+    <category term="Compression Algorithms" scheme="http://titanxxh.com/en/tags/compression-algorithms/"/>
+    
     <category term="lz77" scheme="http://titanxxh.com/en/tags/lz77/"/>
     
     <category term="huffman" scheme="http://titanxxh.com/en/tags/huffman/"/>
@@ -441,8 +470,6 @@
     <category term="modeling" scheme="http://titanxxh.com/en/tags/modeling/"/>
     
     <category term="bwt" scheme="http://titanxxh.com/en/tags/bwt/"/>
-    
-    <category term="Compression Algorithms" scheme="http://titanxxh.com/en/tags/compression-algorithms/"/>
     
   </entry>
   
@@ -630,44 +657,6 @@
     <category term="Retrospective" scheme="http://titanxxh.com/en/tags/retrospective/"/>
     
     <category term="Wedding" scheme="http://titanxxh.com/en/tags/wedding/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>[Hao &amp; Jie] Iberian Honeymoon 2019—Sintra and Lisbon</title>
-    <link href="http://titanxxh.com/en/2019/12/15/iberian-honeymoon-sintra-and-lisbon/"/>
-    <id>http://titanxxh.com/en/2019/12/15/iberian-honeymoon-sintra-and-lisbon/</id>
-    <published>2019-12-15T05:55:46.000Z</published>
-    <updated>2026-10-06T15:07:21.169Z</updated>
-    
-    
-      
-      
-        
-        
-    <summary type="html">
-&lt;div style=&quot;position: relative; width: 100%; height: 0; padding-bottom: 75%;&quot;&gt;&lt;iframe</summary>
-        
-      
-    
-    
-    
-    <category term="Life &amp; Travel" scheme="http://titanxxh.com/en/categories/life-travel/"/>
-    
-    <category term="Travel" scheme="http://titanxxh.com/en/categories/life-travel/travel/"/>
-    
-    
-    <category term="vlog" scheme="http://titanxxh.com/en/tags/vlog/"/>
-    
-    <category term="Honeymoon" scheme="http://titanxxh.com/en/tags/honeymoon/"/>
-    
-    <category term="Portugal" scheme="http://titanxxh.com/en/tags/portugal/"/>
-    
-    <category term="Iberia" scheme="http://titanxxh.com/en/tags/iberia/"/>
-    
-    <category term="Lisbon" scheme="http://titanxxh.com/en/tags/lisbon/"/>
-    
-    <category term="Sintra" scheme="http://titanxxh.com/en/tags/sintra/"/>
     
   </entry>
   

@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"><title>[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍 | Meeple Life</title><meta name="keywords" content="农场主,Open Agricola,软件架构,开发手记"><meta name="author" content="仙雾"><meta name="copyright" content="仙雾"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#18171d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-touch-fullscreen" content="yes"><meta name="apple-mobile-web-app-title" content="[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍"><meta name="application-name" content="[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="#18171d"><meta property="og:type" content="article"><meta property="og:title" content="[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍"><meta property="og:url" content="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/index.html"><meta property="og:site_name" content="Meeple Life"><meta property="og:description" content="住宅改建还差两块黏土，要靠拆信刀从三张职业里随机抽一张来补。不能抽完反悔，也不该让服务器替人穷举，我给这类牌加了结果预演。"><meta property="og:locale" content="zh-CN"><meta property="og:image" content="http://titanxxh.com/img/open-agricola/outcome-rehearsal/cover.webp"><meta property="article:author" content="仙雾"><meta property="article:tag" content="boardgame, programming, football"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="http://titanxxh.com/img/open-agricola/outcome-rehearsal/cover.webp"><meta name="description" content="住宅改建还差两块黏土，要靠拆信刀从三张职业里随机抽一张来补。不能抽完反悔，也不该让服务器替人穷举，我给这类牌加了结果预演。"><link rel="shortcut icon" href="/favicon.ico"><link rel="canonical" href="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/"><link rel="preconnect" href="//cdn.cbd.int"/><meta name="google-site-verification" content="xxx"/><meta name="baidu-site-verification" content="code-xxx"/><meta name="msvalidate.01" content="xxx"/><link rel="stylesheet" href="https://npm.elemecdn.com/hexo-butterfly-tag-plugins-plus@1.0.17/lib/assets/font-awesome-animation.min.css"><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.cbd.int/node-snackbar@0.1.16/dist/snackbar.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.cbd.int/@fancyapps/ui@6.1.6/dist/fancybox/fancybox.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  linkPageTop: undefined,
+  peoplecanvas: undefined,
+  postHeadAiDescription: {"enable":true,"gptName":"AnZhiYu","mode":"local","switchBtn":false,"btnLink":"https://afdian.net/item/886a79d4db6711eda42a52540025c377","randomNum":3,"basicWordCount":1000,"key":"xxxx","Referer":"https://xx.xx/"},
+  diytitle: undefined,
+  LA51: undefined,
+  greetingBox: {"enable":true,"default":"晚上好👋","list":[{"greeting":"晚安😴","startTime":0,"endTime":5},{"greeting":"早上好鸭👋, 祝你一天好心情！","startTime":6,"endTime":9},{"greeting":"上午好👋, 状态很好，鼓励一下～","startTime":10,"endTime":10},{"greeting":"11点多啦, 在坚持一下就吃饭啦～","startTime":11,"endTime":11},{"greeting":"午安👋, 宝贝","startTime":12,"endTime":14},{"greeting":"🌈充实的一天辛苦啦！","startTime":14,"endTime":18},{"greeting":"19点喽, 奖励一顿丰盛的大餐吧🍔。","startTime":19,"endTime":19},{"greeting":"晚上好👋, 在属于自己的时间好好放松😌~","startTime":20,"endTime":24}]},
+  twikooEnvId: '',
+  commentBarrageConfig:undefined,
+  music_page_default: "nav_music",
+  root: '/',
+  preloader: {"source":3},
+  friends_vue_info: undefined,
+  navMusic: false,
+  mainTone: {"mode":"api","api":"https://img2color-go.vercel.app/api?img=","cover_change":true},
+  authorStatus: undefined,
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"简","rightMenuMsgToTraditionalChinese":"转为繁体","rightMenuMsgToSimplifiedChinese":"转为简体"},
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":330},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    simplehomepage: true,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"copy":true,"copyrightEbable":false,"limitCount":50,"languages":{"author":"作者: 仙雾","link":"链接: ","source":"来源: Meeple Life","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。","copySuccess":"复制成功，复制和转载请标注本文地址"}},
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"你已切换为繁体","cht_to_chs":"你已切换为简体","day_to_night":"你已切换为深色模式","night_to_day":"你已切换为浅色模式","bgLight":"#425AEF","bgDark":"#1f1f1f","position":"top-center"},
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.cbd.int/flickr-justified-gallery@2.2.0/dist/fjGallery.min.js',
+      css: 'https://cdn.cbd.int/flickr-justified-gallery@2.2.0/dist/fjGallery.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false,
+  shortcutKey: undefined,
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  configTitle: 'Meeple Life',
+  title: '[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍',
+  postAI: '',
+  pageFillDescription: '为什么不能抽完付不起再退？, 为什么不让服务器替我算？, 三种局面放进同一个沙盒里看, 写在后面第六篇手记的结尾我写过剩下的八百多张牌里肯定还藏着别的锤子没过多久真碰上一张牌组的小改良拆信刀牌面只有两句话从手牌中选张职业随机选其中张你可以立即免费打出该职业看一桌第六轮的局面我住着两间木屋桌上摆着拾柴工讲台桌和木材专家派工人去住宅改建时翻两间黏土屋原本要黏土芦苇拾柴工可以用木材顶掉芦苇我先用讲台桌花食物打了任务型工匠拿到木材和一次小改良机会再用木材专家拿食物省了木材费把拆信刀打到了桌上这时候我手里剩木材黏土食物翻修还差黏土指望拆信刀从我挑的三张职业里抽出一张补上牌还没抽翻修却是这个行动格必做的部分游戏该不该让我直接抽为什么不能抽完付不起再退第六篇里的碎石锤能直接退回来是因为中间没有秘密我先拿了材料盖了第三间房发现三间翻石屋付不起引擎按退回选房那一步再把这个行不通的盖法禁用掉就行退完之后桌上谁也没多知道什么拆信刀中间多了一次随机抽牌要是先让我真抽一张抽到不够黏土的再退回来问题马上就来了抽中的是哪张我已经亲眼看见了退回选牌之后我换一张重来或者原样再点一次随机数该继续往后滚还是退回原位刮开一张没中奖的刮刮乐总不能跟老板说这张我买不起退钱换一张再刮所以引擎把随机结果和新翻开的隐藏信息归成一类叫受保护观察只要上面还挂着没确定能完成的必做行动这类结果一律扣住不放想提前公开必须走通用机制不能在主路径里单给拆信刀开口子麻烦就在这里拆信刀随机选一张和把这张职业打出来隔着两步命令哪怕我挑的三张职业每张打出都给黏土不管抽中谁都能翻修第一步抽牌刚结束时黏土还没进账在引擎眼里翻修依然没着落直接拒绝并返回为什么不让服务器替我算第一个念头肯定很简单三张牌都在我手里牌的逻辑也在服务端服务器后台把三种抽法各跑一遍不就完了都能翻修就放行省得玩家自己点月初我在里把后台搜索和抽牌前先填好后面怎么选都推了一遍最后都没用后台搜索躲不开步数上限一张职业打下去可能要从几种资源里挑可能要选不同付法可能还要顺手用随时行动把黏土换成石料或者再触发别的改良给搜索设上限预算跑完会把合法走法误拒不设上限一次普通的出牌合法性检查就会变成没有底的树搜索抽牌前先声明抽到选什么抽到选什么也行不通引擎里很多选项的和支付组合是走到那一步才动态算出来的为了几张牌另造一套前置声明格式以后动一次行动流程就得维护两套东西服务器不该替玩家穷举这件事就得交给玩家自己来证明前提是把两种随机分开如果是从牌库顶盲抽抽之前连我自己都不知道候选池里有什么照旧拦着不让抽拆信刀选出来的三张职业本来就在我手里抽之前我就全知道引擎把这类叫做已知候选随机翻了一下全库八百多张牌走这个通用抽牌函数的目前有四张拆信刀月光杯储蓄存款和野外收获针对已知候选随机我在里加了结果预演既然你说不管抽到哪张都能翻修那就先在一个只有自己能看到的私有沙盒里把每种抽牌结果挨个走通全部走通以后服务端才动那一次真正的随机数三种局面放进同一个沙盒里看下面的演示收了三种真实局面点顶部按钮就能切换左边是我方视角右边是对手视角第一个局面手滑把拓荒者勾了进去前两张都能凑够黏土第三张拓荒者最多只给黏土当场点名失败退回并锁住这组组合对面什么也没看到随机种子也没动第二个局面换上黏土揉捏工三张全过之后停在完成演练并抽牌点下确认才真正抽一次牌命中烧砖工自动完成翻修私有日志随即清空第三个局面是两间黏土屋翻石屋烧砖工单靠打出只给黏土还得在沙盒里点随时行动把黏土换成石料真抽命中它时服务端会把这步兑换一起自动重放沙盒里每走一步都会把规则状态和当前可选项算一个指纹把玩家昵称日志序号随机步数这些不影响规则的字段剔掉哪怕对面趁我预演改了个名字真抽完照样能重放万一极端情况下重放时指纹真对不上了引擎不会撤回已经抽出来的牌重摇而是记一条告警保留抽牌结果和支付把操作交回玩家会话单测双端测试这套做法也有边界要不要给预演入口候选名单有谁只能看第一次抽牌之前的信息假设只有抽中才会触发第二次抽牌引擎不能偷看后面再决定给不给入口不然等于反手漏了真抽结果另外预演中途如果又冒出新的随机或隐藏信息包括第二次已知候选随机或者需要对手做决定这条候选直接判失败跨玩家交接失败这里确实会漏出最多信息我能猜到抽中这张牌时对面可能有牌会触发我在里记下了这一点并选择接受跟里跨玩家回滚的处理一致而且不管卡在哪种原因上失败提示都只点名候选给同一句话写在后面打实体桌遇到拆信刀配翻修其实没这么多弯弯绕把三张职业摊在桌上跟大家说一句抽到哪张我都够材料翻修没问题吧点点头洗开抽一张就完了放到网上对面看不见你的手牌程序只能靠私有沙盒和状态指纹把牌桌上那句我都能搞定落成硬规矩当然结果预演解决不了所有随机牌牌库顶盲抽它管不了中途撞上二次随机或对手响应还是会退回去像月光杯那种从整手职业里随机抽一张的牌手里攒了六七张职业时一条条预演也确实烦人不过至少下次拿着拆信刀去赌翻修不会被死板地直接拦在外面也没人能借着退回偷看牌面玩的时候要是又撞见哪张把引擎卡住的牌欢迎继续来提八百多张牌里藏的锤子碰见一把修一把去牌桌上试试',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-07 22:47:04',
+  postMainColor: '',
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#18171d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f9fe')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+          const isLightMode = window.matchMedia('(prefers-color-scheme: light)').matches
+          const isNotSpecified = window.matchMedia('(prefers-color-scheme: no-preference)').matches
+          const hasNoSupport = !isDarkMode && !isLightMode && !isNotSpecified
+
+          if (t === undefined) {
+            if (isLightMode) activateLightMode()
+            else if (isDarkMode) activateDarkMode()
+            else if (isNotSpecified || hasNoSupport) {
+              const now = new Date()
+              const hour = now.getHours()
+              const isNight = hour <= 6 || hour >= 18
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            window.matchMedia('(prefers-color-scheme: dark)').addListener(e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else if (t === 'light') activateLightMode()
+          else activateDarkMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/category-sidebar.css"><link rel="stylesheet" href="/css/bilingual.css"><link rel="stylesheet" href="/css/post-cover.css"><link rel="stylesheet" href="/css/interests.css"><link rel="stylesheet" href="/css/album-map.css"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="Meeple Life" type="application/atom+xml">
+<link rel="alternate" hreflang="zh-CN" href="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/"><link rel="alternate" hreflang="en" href="http://titanxxh.com/en/2026/12/06/rehearsing-every-draw-before-rolling/"><link rel="alternate" hreflang="x-default" href="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/"></head><body data-type="anzhiyu"><div id="web_bg"></div><div id="an_music_bg"></div><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><img class="loading-img nolazyload" alt="加载头像" src="/img/branding/titan-avatar-256.png"/><div class="loading-image-dot"></div></div></div><script>const preloader = {
+  endLoading: () => {
+    document.getElementById('loading-box').classList.add("loaded");
+  },
+  initLoading: () => {
+    document.getElementById('loading-box').classList.remove("loaded")
+  }
+}
+window.addEventListener('load',()=> { preloader.endLoading() })
+setTimeout(function(){preloader.endLoading();},10000)
+
+if (true) {
+  document.addEventListener('pjax:send', () => { preloader.initLoading() })
+  document.addEventListener('pjax:complete', () => { preloader.endLoading() })
+}</script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.1.10/progress_bar/progress_bar.css"/><script async="async" src="https://cdn.cbd.int/pace-js@1.2.4/pace.min.js" data-pace-options="{ &quot;restartOnRequestAfter&quot;:false,&quot;eventLag&quot;:false}"></script><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><div id="nav-group"><span id="blog_name"><div class="back-home-button"><i class="anzhiyufont anzhiyu-icon-grip-vertical"></i><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">网页</div><div class="back-menu-list"><a class="back-menu-item" href="https://titanxxh.com/" title="博客"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/branding/titan-icon-64.png" alt="博客"/><span class="back-menu-item-text">博客</span></a></div></div><div class="back-menu-list-group"><div class="back-menu-list-title">旅游</div><div class="back-menu-list"><a class="back-menu-item" href="https://titanxxh.com/2016/02/17/journey-to-tanzania-with-photos/index.html" title="坦桑尼亚看动物"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://titanxxh-1259211834.cos.ap-shanghai.myqcloud.com/9xA7xzU6.jpg" alt="坦桑尼亚看动物"/><span class="back-menu-item-text">坦桑尼亚看动物</span></a><a class="back-menu-item" href="https://titanxxh.com/2019/08/20/iberia-honeymoon-madrid-toledo-porto/" title="伊比利亚蜜月"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Iberia_regions_map.png/1200px-Iberia_regions_map.png" alt="伊比利亚蜜月"/><span class="back-menu-item-text">伊比利亚蜜月</span></a><a class="back-menu-item" href="https://titanxxh.com/2018/09/11/russia-2018/" title="俄罗斯世界杯"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://upload.wikimedia.org/wikipedia/en/thumb/6/67/2018_FIFA_World_Cup.svg/1200px-2018_FIFA_World_Cup.svg.png" alt="俄罗斯世界杯"/><span class="back-menu-item-text">俄罗斯世界杯</span></a></div></div></div></div><a id="site-name" href="/" accesskey="h"><div class="title">Meeple Life</div><i class="anzhiyufont anzhiyu-icon-house-chimney"></i></a><div id="he-plugin-simple"></div><script>var WIDGET = {
+  "CONFIG": {
+    "modules": "0124",
+    "background": "2",
+    "tmpColor": "FFFFFF",
+    "tmpSize": "16",
+    "cityColor": "FFFFFF",
+    "citySize": "16",
+    "aqiColor": "E8D87B",
+    "aqiSize": "16",
+    "weatherIconSize": "24",
+    "alertIconSize": "18",
+    "padding": "10px 10px 10px 10px",
+    "shadow": "0",
+    "language": "auto",
+    "borderRadius": "20",
+    "fixed": "true",
+    "vertical": "top",
+    "horizontal": "left",
+    "left": "20",
+    "top": "7.1",
+    "key": "df245676fb434a0691ead1c63341cd94"
+  }
+}
+</script><link rel="stylesheet" href="https://widget.qweather.net/simple/static/css/he-simple.css?v=1.4.0"/><script src="https://widget.qweather.net/simple/static/js/he-simple.js?v=1.4.0"></script></span><div class="mask-name-container"><div id="name-container"><a id="page-name" href="javascript:anzhiyu.scrollToDest(0, 500)">PAGE_NAME</a></div></div><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 文章</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><i class="anzhiyufont anzhiyu-icon-box-archive faa-tada" style="font-size: 0.9em;"></i><span> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/categories/"><i class="anzhiyufont anzhiyu-icon-shapes faa-tada" style="font-size: 0.9em;"></i><span> 分类</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><i class="anzhiyufont anzhiyu-icon-tags faa-tada" style="font-size: 0.9em;"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 友链</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/comments/"><i class="anzhiyufont anzhiyu-icon-envelope faa-tada" style="font-size: 0.9em;"></i><span> 留言板</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 我的</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/album/"><i class="anzhiyufont anzhiyu-icon-images faa-tada" style="font-size: 0.9em;"></i><span> 相册集</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/talks/"><i class="anzhiyufont anzhiyu-icon-file-lines faa-tada" style="font-size: 0.9em;"></i><span> 演讲</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 关于</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/about/"><i class="anzhiyufont anzhiyu-icon-paper-plane faa-tada" style="font-size: 0.9em;"></i><span> 关于本人</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:toRandomPost()"><i class="anzhiyufont anzhiyu-icon-shoe-prints1 faa-tada" style="font-size: 0.9em;"></i><span> 随便逛逛</span></a></li></ul></div></div></div><div id="nav-right"><div class="nav-button bilingual-nav-switch"><a class="site-page" href="/en/2026/12/06/rehearsing-every-draw-before-rolling/" hreflang="en" lang="en" title="Read this page in English" aria-label="Read this page in English" onclick="window.location.assign(this.href);return false;"><i class="anzhiyufont anzhiyu-icon-language"></i><span>EN</span></a></div><div class="nav-button only-home" id="travellings_button" title="随机前往一个开往项目网站"><a class="site-page" onclick="anzhiyu.totraveling()" title="随机前往一个开往项目网站" href="javascript:void(0);" rel="external nofollow" data-pjax-state="external"><i class="anzhiyufont anzhiyu-icon-train"></i></a></div><div class="nav-button" id="randomPost_button"><a class="site-page" onclick="toRandomPost()" title="随机前往一个文章" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-dice"></i></a></div><input id="center-console" type="checkbox"/><label class="widget" for="center-console" title="中控台" onclick="anzhiyu.switchConsole();"><i class="left"></i><i class="widget center"></i><i class="widget right"></i></label><div id="console"><div class="console-card-group-reward"><ul class="reward-all console-card"><li class="reward-item"><a href="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png" target="_blank"><img class="post-qr-code-img" alt="微信" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png" target="_blank"><img class="post-qr-code-img" alt="支付宝" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div><div class="console-card-group"><div class="console-card-group-left"><div class="console-card" id="card-newest-comments"><div class="card-content"><div class="author-content-item-tips">互动</div><span class="author-content-item-title"> 最新评论</span></div><div class="aside-list"><span>正在加载中...</span></div></div></div><div class="console-card-group-right"><div class="console-card tags"><div class="card-content"><div class="author-content-item-tips">兴趣点</div><span class="author-content-item-title">寻找你感兴趣的领域</span><div class="card-tags"><div class="item-headline"></div><div class="card-tag-cloud"><a href="/tags/birthday/" style="font-size: 1.05rem;">Birthday<sup>1</sup></a><a href="/tags/D%E5%93%A5/" style="font-size: 1.05rem;">D哥<sup>2</sup></a><a href="/tags/gameplay/" style="font-size: 1.05rem;">GamePlay<sup>11</sup></a><a href="/tags/ronaldo/" style="font-size: 1.05rem;">Ronaldo<sup>1</sup></a><a href="/tags/carcassonne-2/" style="font-size: 1.05rem;">carcassonne<sup>1</sup></a><a href="/tags/chinatown-2/" style="font-size: 1.05rem;">chinatown<sup>2</sup></a><a href="/tags/modern-art-2/" style="font-size: 1.05rem;">modern art<sup>2</sup></a><a href="/tags/small-world-2/" style="font-size: 1.05rem;">small world<sup>6</sup></a><a href="/tags/%E4%B8%89%E5%9B%BD%E6%9D%80/" style="font-size: 1.05rem;">三国杀<sup>3</sup></a><a href="/tags/%E4%B8%8A%E6%B5%B7%E4%BB%99%E5%89%91%E5%90%8E%E6%8F%B4%E4%BC%9A/" style="font-size: 1.05rem;">上海仙剑后援会<sup>1</sup></a><a href="/tags/%E4%BA%94%E6%AF%92%E5%85%BD/" style="font-size: 1.05rem;">五毒兽<sup>1</sup></a><a href="/tags/%E4%BB%99%E5%89%91/" style="font-size: 1.05rem;">仙剑<sup>1</sup></a><a href="/tags/%E4%BB%99%E5%89%91%E5%A5%87%E4%BE%A0%E4%BC%A0/" style="font-size: 1.05rem;">仙剑奇侠传<sup>6</sup></a><a href="/tags/%E4%BB%99%E5%89%91%E5%A5%87%E4%BE%A0%E4%BC%A0%E4%BA%94/" style="font-size: 1.05rem;">仙剑奇侠传五<sup>4</sup></a><a href="/tags/%E5%88%9D%E7%8E%A9%E6%84%9F%E5%8F%97/" style="font-size: 1.05rem;">初玩感受<sup>1</sup></a><a href="/tags/%E5%8D%A1%E5%8D%A1%E9%A2%82/" style="font-size: 1.05rem;">卡卡颂<sup>1</sup></a><a href="/tags/%E5%94%90%E4%BA%BA%E8%A1%97/" style="font-size: 1.05rem;">唐人街<sup>2</sup></a><a href="/tags/%E5%9B%9E%E5%BF%86/" style="font-size: 1.05rem;">回忆<sup>1</sup></a><a href="/tags/%E5%9B%9E%E6%94%BE/" style="font-size: 1.05rem;">回放<sup>1</sup></a><a href="/tags/%E5%B0%8F%E5%8F%97/" style="font-size: 1.05rem;">小受<sup>1</sup></a><a href="/tags/%E5%B0%8F%E5%B0%8F%E4%B8%96%E7%95%8C/" style="font-size: 1.05rem;">小小世界<sup>6</sup></a><a href="/tags/%E6%83%85%E4%BA%BA%E8%8A%82/" style="font-size: 1.05rem;">情人节<sup>1</sup></a><a href="/tags/%E6%84%9F%E5%8F%97/" style="font-size: 1.05rem;">感受<sup>7</sup></a><a href="/tags/%E6%84%9F%E6%82%9F/" style="font-size: 1.05rem;">感悟<sup>8</sup></a><a href="/tags/%E6%88%98%E6%96%97/" style="font-size: 1.05rem;">战斗<sup>1</sup></a><a href="/tags/%E6%88%AA%E5%9B%BE/" style="font-size: 1.05rem;">截图<sup>2</sup></a><a href="/tags/%E6%90%9E%E7%AC%91/" style="font-size: 1.05rem;">搞笑<sup>1</sup></a><a href="/tags/%E6%96%87%E6%98%8E/" style="font-size: 1.05rem;">文明<sup>6</sup></a><a href="/tags/%E6%96%87%E6%98%8E5/" style="font-size: 1.05rem;">文明5<sup>3</sup></a><a href="/tags/%E7%8E%B0%E4%BB%A3%E8%89%BA%E6%9C%AF/" style="font-size: 1.05rem;">现代艺术<sup>2</sup></a><a href="/tags/%E7%94%9F%E6%97%A5/" style="font-size: 1.05rem;">生日<sup>1</sup></a><a href="/tags/%E7%99%BE%E6%B8%B8/" style="font-size: 1.05rem;">百游<sup>1</sup></a><a href="/tags/%E7%BB%9F%E8%AE%A1/" style="font-size: 1.05rem;">统计<sup>1</sup></a><a href="/tags/%E7%BD%97%E5%B0%BC/" style="font-size: 1.05rem;">罗尼<sup>1</sup></a><a href="/tags/%E7%BD%97%E7%BA%B3%E5%B0%94%E5%A4%9A/" style="font-size: 1.05rem;">罗纳尔多<sup>1</sup></a><a href="/tags/%E8%91%A3%E5%8D%93/" style="font-size: 1.05rem;">董卓<sup>1</sup></a><a href="/tags/%E8%B6%A3%E9%97%BB/" style="font-size: 1.05rem;">趣闻<sup>1</sup></a><a href="/tags/%E9%80%80%E5%BD%B9/" style="font-size: 1.05rem;">退役<sup>1</sup></a><a href="/tags/%E9%81%93%E5%90%AC%E9%80%94%E8%AF%B4/" style="font-size: 1.05rem;">道听途说<sup>1</sup></a><a href="/tags/%E9%A2%84%E5%94%AE/" style="font-size: 1.05rem;">预售<sup>2</sup></a></div></div><hr/></div></div><div class="console-card history"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-box-archiv"></i><span>文章</span></div><div class="card-archives"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-archive"></i><span>归档</span><a class="card-more-btn" href="/archives/" title="查看更多">
+    <i class="anzhiyufont anzhiyu-icon-angle-right"></i></a></div><ul class="card-archive-list"><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/12/"><span class="card-archive-list-date">十二月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/11/"><span class="card-archive-list-date">十一月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/10/"><span class="card-archive-list-date">十月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/08/"><span class="card-archive-list-date">八月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/06/"><span class="card-archive-list-date">六月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/02/"><span class="card-archive-list-date">二月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/11/"><span class="card-archive-list-date">十一月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/11/"><span class="card-archive-list-date">十一月 2022</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li></ul></div><hr/></div></div></div><div class="button-group"><div class="console-btn-item"><a class="darkmode_switchbutton" title="显示模式切换" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-moon"></i></a></div><div class="console-btn-item" id="consoleHideAside" onclick="anzhiyu.hideAsideBtn()" title="边栏显示控制"><a class="asideSwitch"><i class="anzhiyufont anzhiyu-icon-arrows-left-right"></i></a></div></div><div class="console-mask" onclick="anzhiyu.hideConsole()" href="javascript:void(0);"></div></div><div class="nav-button" id="nav-totop"><a class="totopbtn" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i><span id="percent" onclick="anzhiyu.scrollToDest(0,500)">0</span></a></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);" title="切换"><i class="anzhiyufont anzhiyu-icon-bars"></i></a></div></div></div></nav><div id="post-info"><div id="post-firstinfo"><div class="meta-firstline"><a class="post-meta-original">原创</a><span class="post-meta-categories"><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-inbox post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%A1%8C%E6%B8%B8%E7%88%B1%E5%A5%BD/" itemprop="url">桌游&amp;爱好</a><i class="anzhiyufont anzhiyu-icon-angle-right post-meta-separator"></i><i class="anzhiyufont anzhiyu-icon-inbox post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%A1%8C%E6%B8%B8%E7%88%B1%E5%A5%BD/%E6%A1%8C%E6%B8%B8%E6%84%9F%E6%82%9F/" itemprop="url">桌游感悟</a></span><span class="article-meta tags"><a class="article-meta__tags" href="/tags/%E5%86%9C%E5%9C%BA%E4%B8%BB/" tabindex="-1" itemprop="url"> <span> <i class="anzhiyufont anzhiyu-icon-hashtag"></i>农场主</span></a><a class="article-meta__tags" href="/tags/open-agricola/" tabindex="-1" itemprop="url"> <span> <i class="anzhiyufont anzhiyu-icon-hashtag"></i>Open Agricola</span></a><a class="article-meta__tags" href="/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/" tabindex="-1" itemprop="url"> <span> <i class="anzhiyufont anzhiyu-icon-hashtag"></i>软件架构</span></a><a class="article-meta__tags" href="/tags/%E5%BC%80%E5%8F%91%E6%89%8B%E8%AE%B0/" tabindex="-1" itemprop="url"> <span> <i class="anzhiyufont anzhiyu-icon-hashtag"></i>开发手记</span></a></span></div></div><h1 class="post-title" itemprop="name headline">[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="anzhiyufont anzhiyu-icon-calendar-days post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" itemprop="dateCreated datePublished" datetime="2026-12-05T16:00:00.000Z" title="发表于 2026-12-06 00:00:00">2026-12-06</time><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-history post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" itemprop="dateCreated datePublished" datetime="2026-12-07T14:47:04.615Z" title="更新于 2026-12-07 22:47:04">2026-12-07</time></span></div><div class="meta-secondline"><span class="post-meta-separator"></span><span class="post-meta-wordcount"><i class="anzhiyufont anzhiyu-icon-file-word post-meta-icon" title="文章字数"></i><span class="post-meta-label" title="文章字数">字数总计:</span><span class="word-count" title="文章字数">2.1k</span><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-clock post-meta-icon" title="阅读时长"></i><span class="post-meta-label" title="阅读时长">阅读时长:</span><span>6分钟</span></span><span class="post-meta-separator">       </span><span class="post-meta-position" title="作者IP属地为上海"><i class="anzhiyufont anzhiyu-icon-location-dot"></i>上海</span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section><div id="post-top-cover"><img class="nolazyload" id="post-top-bg" src="/img/open-agricola/outcome-rehearsal/cover.webp"></div></header><main id="blog-container"><div class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container" itemscope itemtype="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/"><div class="bilingual-translation-note"><i class="anzhiyufont anzhiyu-icon-language"></i><span>本文已有英文译文。<a href="/en/2026/12/06/rehearsing-every-draw-before-rolling/" onclick="window.location.assign(this.href);return false;">Read in English.</a></span></div><header><a class="post-meta-categories" href="/categories/%E6%A1%8C%E6%B8%B8%E7%88%B1%E5%A5%BD/" itemprop="url">桌游&amp;爱好</a><a class="post-meta-categories" href="/categories/%E6%A1%8C%E6%B8%B8%E7%88%B1%E5%A5%BD/%E6%A1%8C%E6%B8%B8%E6%84%9F%E6%82%9F/" itemprop="url">桌游感悟</a><a href="/tags/%E5%86%9C%E5%9C%BA%E4%B8%BB/" tabindex="-1" itemprop="url">农场主</a><a href="/tags/open-agricola/" tabindex="-1" itemprop="url">Open Agricola</a><a href="/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/" tabindex="-1" itemprop="url">软件架构</a><a href="/tags/%E5%BC%80%E5%8F%91%E6%89%8B%E8%AE%B0/" tabindex="-1" itemprop="url">开发手记</a><h1 id="CrawlerTitle" itemprop="name headline">[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍</h1><span itemprop="author" itemscope itemtype="http://schema.org/Person">仙雾</span><time itemprop="dateCreated datePublished" datetime="2026-12-05T16:00:00.000Z" title="发表于 2026-12-06 00:00:00">2026-12-06</time><time itemprop="dateCreated datePublished" datetime="2026-12-07T14:47:04.615Z" title="更新于 2026-12-07 22:47:04">2026-12-07</time></header><a href="/2026/10/26/all-expansions-at-the-table/" title="[Open Agricola 开发手记] EP 6：全扩上桌">第六篇手记</a>的结尾我写过，剩下的八百多张牌里肯定还藏着别的锤子。没过多久，真碰上一张：A 牌组的小改良「拆信刀」。
+
+<p>牌面只有两句话：</p>
+<blockquote>
+<p>从手牌中选 3 张职业。随机选其中 1 张，你可以立即免费打出该职业。</p>
+</blockquote>
+<p>看一桌第六轮的局面。我住着两间木屋，桌上摆着拾柴工、讲台桌和木材专家。派工人去「住宅改建」时，翻两间黏土屋原本要 2 黏土、1 芦苇，拾柴工可以用 1 木材顶掉芦苇。我先用讲台桌花 1 食物打了任务型工匠，拿到 1 木材和一次小改良机会，再用木材专家拿 1 食物省了木材费，把拆信刀打到了桌上。</p>
+<p>这时候我手里剩 1 木材、0 黏土、3 食物，翻修还差 2 黏土，指望拆信刀从我挑的三张职业里抽出一张补上。牌还没抽，翻修却是这个行动格必做的部分。游戏该不该让我直接抽？</p>
+<span id="more"></span>
+
+<h2 id="为什么不能抽完付不起再退？"><a href="#为什么不能抽完付不起再退？" class="headerlink" title="为什么不能抽完付不起再退？"></a>为什么不能抽完付不起再退？</h2><p>第六篇里的碎石锤能直接退回来，是因为中间没有秘密。我先拿了材料、盖了第三间房，发现三间翻石屋付不起，引擎按 <a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola/blob/cd1d84d3fdfed3e1660d60d2a7f48b061e3ae10d/docs/adr/0015-provisional-cross-player-continuation-resolution.md">ADR 0015</a> 退回选房那一步，再把这个行不通的盖法禁用掉就行。退完之后，桌上谁也没多知道什么。</p>
+<p>拆信刀中间多了一次随机抽牌。要是先让我真抽一张，抽到不够黏土的再退回来，问题马上就来了：抽中的是哪张，我已经亲眼看见了。退回选牌之后我换一张重来，或者原样再点一次，随机数该继续往后滚，还是退回原位？刮开一张没中奖的刮刮乐，总不能跟老板说这张我买不起，退钱换一张再刮。</p>
+<p>所以引擎把随机结果和新翻开的隐藏信息归成一类，叫 <strong>受保护观察</strong>（Protected Observation）。只要上面还挂着没确定能完成的必做行动，这类结果一律扣住不放；想提前公开，必须走通用机制，不能在主路径里单给拆信刀开口子。</p>
+<p>麻烦就在这里。拆信刀「随机选一张」和「把这张职业打出来」隔着两步命令。哪怕我挑的三张职业每张打出都给 2 黏土，不管抽中谁都能翻修，第一步抽牌刚结束时黏土还没进账，在引擎眼里翻修依然没着落，直接拒绝并返回 <code>protectedObservationRejected</code>。</p>
+<h2 id="为什么不让服务器替我算？"><a href="#为什么不让服务器替我算？" class="headerlink" title="为什么不让服务器替我算？"></a>为什么不让服务器替我算？</h2><p>第一个念头肯定很简单：三张牌都在我手里，牌的逻辑也在服务端，服务器后台把三种抽法各跑一遍不就完了，都能翻修就放行，省得玩家自己点。</p>
+<p>12 月初我在 <a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola/issues/2094">Issue #2094</a> 里把后台搜索和「抽牌前先填好后面怎么选」都推了一遍，最后都没用：</p>
+<ol>
+<li>后台搜索躲不开步数上限。一张职业打下去，可能要从几种资源里挑，可能要选不同付法，可能还要顺手用随时行动把黏土换成石料，或者再触发别的改良。给搜索设上限，预算跑完会把合法走法误拒；不设上限，一次普通的出牌合法性检查就会变成没有底的树搜索。</li>
+<li>抽牌前先声明「抽到 A 选什么、抽到 B 选什么」也行不通。引擎里很多选项的 ID 和支付组合是走到那一步才动态算出来的，为了几张牌另造一套前置声明格式，以后动一次行动流程就得维护两套东西。</li>
+</ol>
+<p>服务器不该替玩家穷举，这件事就得交给玩家自己来证明。前提是把两种随机分开：如果是从牌库顶盲抽，抽之前连我自己都不知道候选池里有什么，照旧拦着不让抽；拆信刀选出来的三张职业本来就在我手里，抽之前我就全知道，引擎把这类叫做 <strong>已知候选随机</strong>（Known-Candidate Random）。翻了一下全库八百多张牌，走这个通用抽牌函数的目前有四张：拆信刀、月光杯、储蓄存款和野外收获。</p>
+<p>针对已知候选随机，我在 <a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola/blob/cd1d84d3fdfed3e1660d60d2a7f48b061e3ae10d/docs/adr/0059-publish-known-candidate-random-after-outcome-rehearsal.md">ADR 0059</a> 里加了 <strong>结果预演</strong>（Outcome Rehearsal）。既然你说不管抽到哪张都能翻修，那就先在一个只有自己能看到的私有沙盒里，把每种抽牌结果挨个走通。全部走通以后，服务端才动那一次真正的随机数。</p>
+<h2 id="三种局面，放进同一个沙盒里看"><a href="#三种局面，放进同一个沙盒里看" class="headerlink" title="三种局面，放进同一个沙盒里看"></a>三种局面，放进同一个沙盒里看</h2><p>下面的演示收了三种真实局面，点顶部按钮就能切换，左边是我方视角，右边是对手视角。</p>
+<p>第一个局面手滑把拓荒者勾了进去，前两张都能凑够黏土，第三张拓荒者最多只给 1 黏土，当场点名失败退回并锁住这组组合，对面什么也没看到，随机种子也没动。第二个局面换上黏土揉捏工，三张全过之后停在「完成演练并抽牌」，点下确认才真正抽一次牌，命中烧砖工自动完成翻修，私有日志随即清空。第三个局面是两间黏土屋翻石屋，烧砖工单靠打出只给 2 黏土，还得在沙盒里点随时行动把 3 黏土换成 2 石料；真抽命中它时，服务端会把这步兑换一起自动重放。</p>
+
+<iframe id="outcome-rehearsal" src="/img/open-agricola/outcome-rehearsal/rehearsal.html?v=2" lang="zh-CN" title="拆信刀结果预演：失败退回、全部走通与随时行动自动重放" height="760" style="display:block;width:100%;border:0;scroll-margin-top:5rem"></iframe>
+
+
+<p>沙盒里每走一步，<a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola/blob/cd1d84d3fdfed3e1660d60d2a7f48b061e3ae10d/shared/session/outcome-rehearsal.ts">outcome-rehearsal.ts</a> 都会把规则状态和当前可选项算一个 SHA-256 指纹，把玩家昵称、日志序号、随机步数这些不影响规则的字段剔掉。哪怕对面趁我预演改了个名字，真抽完照样能重放。万一极端情况下重放时指纹真对不上了，引擎不会撤回已经抽出来的牌重摇，而是记一条告警，保留抽牌结果和支付，把操作交回玩家。<a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola/blob/cd1d84d3fdfed3e1660d60d2a7f48b061e3ae10d/server/__tests__/outcome-rehearsal-session.test.ts">会话单测</a> · <a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola/blob/cd1d84d3fdfed3e1660d60d2a7f48b061e3ae10d/e2e-tests/outcome-rehearsal.spec.ts">双端 E2E 测试</a></p>
+<p>这套做法也有边界。要不要给预演入口、候选名单有谁，只能看第一次抽牌之前的信息；假设只有抽中 B 才会触发第二次抽牌，引擎不能偷看后面再决定给不给入口，不然等于反手漏了真抽结果。另外，预演中途如果又冒出新的随机或隐藏信息（包括第二次已知候选随机），或者需要对手做决定，这条候选直接判失败。跨玩家交接失败这里确实会漏出最多 1 bit 信息：我能猜到抽中这张牌时对面可能有牌会触发。我在 ADR 0059 里记下了这一点并选择接受，跟 ADR 0015 里跨玩家回滚的处理一致，而且不管卡在哪种原因上，失败提示都只点名候选、给同一句话。</p>
+<h2 id="写在后面"><a href="#写在后面" class="headerlink" title="写在后面"></a>写在后面</h2><p>打实体桌遇到拆信刀配翻修，其实没这么多弯弯绕。把三张职业摊在桌上，跟大家说一句「抽到哪张我都够材料翻修，没问题吧」，点点头洗开抽一张就完了。</p>
+<p>放到网上，对面看不见你的手牌，程序只能靠私有沙盒和状态指纹，把牌桌上那句「我都能搞定」落成硬规矩。</p>
+<p>当然，结果预演解决不了所有随机牌。牌库顶盲抽它管不了，中途撞上二次随机或对手响应还是会退回去；像月光杯那种从整手职业里随机抽一张的牌，手里攒了六七张职业时，一条条预演也确实烦人。不过至少下次拿着拆信刀去赌翻修，不会被死板地直接拦在外面，也没人能借着退回偷看牌面。</p>
+<p>玩的时候要是又撞见哪张把引擎卡住的牌，欢迎继续来 <a target="_blank" rel="noopener" href="https://github.com/titanxxh/open-agricola">GitHub</a> 提 issue。八百多张牌里藏的锤子，碰见一把修一把。<a target="_blank" rel="noopener" href="https://open-agricola.titanxxh.com/">去牌桌上试试</a></p>
+</article><div class="post-copyright"><div class="copyright-cc-box"><i class="anzhiyufont anzhiyu-icon-copyright"></i></div><div class="post-copyright__author_box"><a class="post-copyright__author_img" href="/" title="头像"><img class="post-copyright__author_img_back" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/branding/titan-avatar-256.png" title="头像" alt="头像"><img class="post-copyright__author_img_front" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/branding/titan-avatar-256.png" title="头像" alt="头像"></a><div class="post-copyright__author_name">仙雾</div><div class="post-copyright__author_desc">一个桌游玩家，程序猿，足球迷的生活</div></div><div class="post-copyright__post__info"><a class="post-copyright__original" title="该文章为原创文章，注意版权协议" href="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/">原创</a><a class="post-copyright-title"><span onclick="rm.copyPageUrl('http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/')">[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍</span></a></div><div class="post-tools" id="post-tools"><div class="post-tools-left"><div class="rewardLeftButton"></div><div class="shareRight"><div class="share-link mobile"><div class="share-qrcode"><div class="share-button" title="使用手机访问这篇文章"><i class="anzhiyufont anzhiyu-icon-qrcode"></i></div><div class="share-main"><div class="share-main-all"><div id="qrcode" title="http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/"></div><div class="reward-dec">使用手机访问这篇文章</div></div></div></div></div><div class="share-link weibo"><a class="share-button" target="_blank" href="https://service.weibo.com/share/share.php?title=[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍&amp;url=http://titanxxh.com/2026/12/06/rehearsing-every-draw-before-rolling/&amp;pic=/img/open-agricola/outcome-rehearsal/cover.webp" rel="external nofollow noreferrer noopener"><i class="anzhiyufont anzhiyu-icon-weibo"></i></a></div><script>function copyCurrentPageUrl() {
+  var currentPageUrl = window.location.href;
+  var input = document.createElement("input");
+  input.setAttribute("value", currentPageUrl);
+  document.body.appendChild(input);
+  input.select();
+  input.setSelectionRange(0, 99999);
+  document.execCommand("copy");
+  document.body.removeChild(input);
+}</script><div class="share-link copyurl"><div class="share-button" id="post-share-url" title="复制链接" onclick="copyCurrentPageUrl()"><i class="anzhiyufont anzhiyu-icon-link"></i></div></div></div></div></div><div class="post-copyright__notice"><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="http://titanxxh.com" target="_blank">Meeple Life</a>！</span></div></div><div class="post-tools-right"><div class="tag_share"><div class="post-meta__box"><div class="post-meta__box__tag-list"><a class="post-meta__box__tags" href="/tags/%E5%86%9C%E5%9C%BA%E4%B8%BB/"><span class="tags-punctuation"> <i class="anzhiyufont anzhiyu-icon-tag"></i></span>农场主<span class="tagsPageCount">12</span></a><a class="post-meta__box__tags" href="/tags/open-agricola/"><span class="tags-punctuation"> <i class="anzhiyufont anzhiyu-icon-tag"></i></span>Open Agricola<span class="tagsPageCount">9</span></a><a class="post-meta__box__tags" href="/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/"><span class="tags-punctuation"> <i class="anzhiyufont anzhiyu-icon-tag"></i></span>软件架构<span class="tagsPageCount">6</span></a><a class="post-meta__box__tags" href="/tags/%E5%BC%80%E5%8F%91%E6%89%8B%E8%AE%B0/"><span class="tags-punctuation"> <i class="anzhiyufont anzhiyu-icon-tag"></i></span>开发手记<span class="tagsPageCount">9</span></a></div></div></div><div class="post_share"><div class="social-share" data-image="/img/open-agricola/outcome-rehearsal/cover.webp" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.cbd.int/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"/><script src="https://cdn.cbd.int/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer="defer"></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-full"><a href="/2026/11/20/letting-the-workshop-agent-write-cards/"><img class="prev-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/workshop-agent/cover.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">[Open Agricola 开发手记] EP 8：让工坊里的 Agent 也学会自己写牌</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="anzhiyufont anzhiyu-icon-thumbs-up fa-fw" style="font-size: 1.5rem; margin-right: 4px"></i><span>喜欢这篇文章的人也看了</span></div><div class="relatedPosts-list"><div><a href="/2026/06/01/vibe-coding-excitement-and-limits/" title="[Open Agricola 开发手记] EP 2：Vibe Coding 上头记"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/vibe-coding-learning-curve-cover.webp" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-06-01</div><div class="title">[Open Agricola 开发手记] EP 2：Vibe Coding 上头记</div></div></a></div><div><a href="/2026/02/22/why-rebuild-agricola-origin-and-bga-code-smells/" title="[Open Agricola 开发手记] EP 1：为什么要重做《农场主》"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/open-agricola-origin-cover.webp" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-02-22</div><div class="title">[Open Agricola 开发手记] EP 1：为什么要重做《农场主》</div></div></a></div><div><a href="/2026/08/21/two-weeks-of-roadwork-twelve-days-of-traffic/" title="[Open Agricola 开发手记] EP 3：修路两周，通车十二天"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/roadwork-and-traffic-cover.webp" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-08-21</div><div class="title">[Open Agricola 开发手记] EP 3：修路两周，通车十二天</div></div></a></div><div><a href="/2026/10/06/what-the-engine-looks-like-now/" title="[Open Agricola 开发手记] EP 5：引擎现在长什么样"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/engine-and-gate-cover.webp" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-10-06</div><div class="title">[Open Agricola 开发手记] EP 5：引擎现在长什么样</div></div></a></div><div><a href="/2026/10/01/how-the-full-expansion-got-done/" title="[Open Agricola 开发手记] EP 4：全扩是怎么做完的"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/full-expansion-cover.webp" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-10-01</div><div class="title">[Open Agricola 开发手记] EP 4：全扩是怎么做完的</div></div></a></div><div><a href="/2026/10/26/all-expansions-at-the-table/" title="[Open Agricola 开发手记] EP 6：全扩上桌"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/all-expansions/cover.webp" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-10-26</div><div class="title">[Open Agricola 开发手记] EP 6：全扩上桌</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="author-info-avatar"><img class="avatar-img" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/branding/titan-avatar-512.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__description"><div style="line-height:1.38;margin:0.6rem 0;text-align:justify;color:rgba(255, 255, 255, 0.8);">一个桌游玩家，程序猿，足球迷</div></div><div class="author-info__bottom-group"><a class="author-info__bottom-group-left" href="/about/"><h1 class="author-info__name">仙雾</h1><div class="author-info__desc">一个桌游玩家，程序猿，足球迷的生活</div></a><div class="card-info-social-icons is-center"><a class="social-icon faa-parent animated-hover" href="https://github.com/titanxxh" target="_blank" title="Github"><i class="anzhiyufont anzhiyu-icon-github"></i></a><a class="social-icon faa-parent animated-hover" href="https://space.bilibili.com/2617080" target="_blank" title="BiliBili"><i class="anzhiyufont anzhiyu-icon-bilibili"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-bars"></i><span>文章目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E6%8A%BD%E5%AE%8C%E4%BB%98%E4%B8%8D%E8%B5%B7%E5%86%8D%E9%80%80%EF%BC%9F"><span class="toc-number">1.</span> <span class="toc-text">为什么不能抽完付不起再退？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%AE%A9%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9B%BF%E6%88%91%E7%AE%97%EF%BC%9F"><span class="toc-number">2.</span> <span class="toc-text">为什么不让服务器替我算？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E7%A7%8D%E5%B1%80%E9%9D%A2%EF%BC%8C%E6%94%BE%E8%BF%9B%E5%90%8C%E4%B8%80%E4%B8%AA%E6%B2%99%E7%9B%92%E9%87%8C%E7%9C%8B"><span class="toc-number">3.</span> <span class="toc-text">三种局面，放进同一个沙盒里看</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E5%90%8E%E9%9D%A2"><span class="toc-number">4.</span> <span class="toc-text">写在后面</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-history"></i><span>最近发布</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/06/rehearsing-every-draw-before-rolling/" title="[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/outcome-rehearsal/cover.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍"/></a><div class="content"><a class="title" href="/2026/12/06/rehearsing-every-draw-before-rolling/" title="[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍">[Open Agricola 开发手记] EP 9：抽牌之前，先把每种可能都走一遍</a><time datetime="2026-12-05T16:00:00.000Z" title="发表于 2026-12-06 00:00:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/20/letting-the-workshop-agent-write-cards/" title="[Open Agricola 开发手记] EP 8：让工坊里的 Agent 也学会自己写牌"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/workshop-agent/cover.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="[Open Agricola 开发手记] EP 8：让工坊里的 Agent 也学会自己写牌"/></a><div class="content"><a class="title" href="/2026/11/20/letting-the-workshop-agent-write-cards/" title="[Open Agricola 开发手记] EP 8：让工坊里的 Agent 也学会自己写牌">[Open Agricola 开发手记] EP 8：让工坊里的 Agent 也学会自己写牌</a><time datetime="2026-11-19T16:00:00.000Z" title="发表于 2026-11-20 00:00:00">2026-11-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/02/solo-play-and-the-card-encyclopedia/" title="[Open Agricola 开发手记] EP 7：从善如流——单人模式与内置百科"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/solo-and-encyclopedia/cover.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="[Open Agricola 开发手记] EP 7：从善如流——单人模式与内置百科"/></a><div class="content"><a class="title" href="/2026/11/02/solo-play-and-the-card-encyclopedia/" title="[Open Agricola 开发手记] EP 7：从善如流——单人模式与内置百科">[Open Agricola 开发手记] EP 7：从善如流——单人模式与内置百科</a><time datetime="2026-11-01T16:00:00.000Z" title="发表于 2026-11-02 00:00:00">2026-11-02</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/26/all-expansions-at-the-table/" title="[Open Agricola 开发手记] EP 6：全扩上桌"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/all-expansions/cover.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="[Open Agricola 开发手记] EP 6：全扩上桌"/></a><div class="content"><a class="title" href="/2026/10/26/all-expansions-at-the-table/" title="[Open Agricola 开发手记] EP 6：全扩上桌">[Open Agricola 开发手记] EP 6：全扩上桌</a><time datetime="2026-10-25T16:00:00.000Z" title="发表于 2026-10-26 00:00:00">2026-10-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/06/what-the-engine-looks-like-now/" title="[Open Agricola 开发手记] EP 5：引擎现在长什么样"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/open-agricola/engine-and-gate-cover.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="[Open Agricola 开发手记] EP 5：引擎现在长什么样"/></a><div class="content"><a class="title" href="/2026/10/06/what-the-engine-looks-like-now/" title="[Open Agricola 开发手记] EP 5：引擎现在长什么样">[Open Agricola 开发手记] EP 5：引擎现在长什么样</a><time datetime="2026-10-06T06:00:00.000Z" title="发表于 2026-10-06 14:00:00">2026-10-06</time></div></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div id="footer_deal"><a class="deal_link" href="mailto:titanxxh@gmail.com" title="email"><i class="anzhiyufont anzhiyu-icon-envelope"></i></a><a class="deal_link" target="_blank" rel="noopener" href="https://www.facebook.com/xxhxxh" title="facebook"><i class="anzhiyufont anzhiyu-icon-facebook1"></i></a><a class="deal_link" href="/atom.xml" title="RSS"><i class="anzhiyufont anzhiyu-icon-rss"></i></a><a class="deal_link" href="/copyright" title="CC"><i class="anzhiyufont anzhiyu-icon-copyright-line"></i></a><img class="footer_mini_logo" title="返回顶部" alt="返回顶部" onclick="anzhiyu.scrollToDest(0, 500)" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/branding/titan-avatar-256.png" size="50px"/><a class="deal_link" target="_blank" rel="noopener" href="https://github.com/titanxxh" title="Github"><i class="anzhiyufont anzhiyu-icon-github"></i></a><a class="deal_link" target="_blank" rel="noopener" href="https://space.bilibili.com/2617080" title="Bilibili"><i class="anzhiyufont anzhiyu-icon-bilibili"></i></a><a class="deal_link" target="_blank" rel="noopener" href="https://www.instagram.com/titanxxh" title="Instagram"><i class="anzhiyufont anzhiyu-icon-instagram"></i></a><a class="deal_link" target="_blank" rel="noopener" href="https://www.douyin.com/user/MS4wLjABAAAA8fxaGlIMqjTGijfwkLpQKuWByJEu6zxpw9P9KrZ0JMc?from_tab_name=main" title="抖音"><i class="anzhiyufont anzhiyu-icon-tiktok"></i></a></div></div><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div id="footer-bar-tips"><div class="copyright">&copy;2011 - 2026 By <a class="footer-bar-link" href="/" title="仙雾" target="_blank">仙雾</a></div></div><div id="footer-type-tips"></div></div><div class="footer-bar-right"><a class="footer-bar-link" target="_blank" rel="noopener" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu" title="主题">主题</a></div></div></div></footer></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="sidebar-site-data site-data is-center"><a href="/archives/" title="archive"><div class="headline">文章</div><div class="length-num">115</div></a><a href="/tags/" title="tag"><div class="headline">标签</div><div class="length-num">279</div></a><a href="/categories/" title="category"><div class="headline">分类</div><div class="length-num">15</div></a></div><div class="sidebar-menu-item bilingual-sidebar-switch"><a class="menu-child" href="/en/2026/12/06/rehearsing-every-draw-before-rolling/" hreflang="en" lang="en" onclick="window.location.assign(this.href);return false;"><i class="anzhiyufont anzhiyu-icon-language"></i><span>Read this page in English</span></a></div><span class="sidebar-menu-item-title">功能</span><div class="sidebar-menu-item"><a class="darkmode_switchbutton menu-child" href="javascript:void(0);" title="显示模式"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i><span>显示模式</span></a></div><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">网页</div><div class="back-menu-list"><a class="back-menu-item" href="https://titanxxh.com/" title="博客"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/branding/titan-icon-64.png" alt="博客"/><span class="back-menu-item-text">博客</span></a></div></div><div class="back-menu-list-group"><div class="back-menu-list-title">旅游</div><div class="back-menu-list"><a class="back-menu-item" href="https://titanxxh.com/2016/02/17/journey-to-tanzania-with-photos/index.html" title="坦桑尼亚看动物"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://titanxxh-1259211834.cos.ap-shanghai.myqcloud.com/9xA7xzU6.jpg" alt="坦桑尼亚看动物"/><span class="back-menu-item-text">坦桑尼亚看动物</span></a><a class="back-menu-item" href="https://titanxxh.com/2019/08/20/iberia-honeymoon-madrid-toledo-porto/" title="伊比利亚蜜月"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Iberia_regions_map.png/1200px-Iberia_regions_map.png" alt="伊比利亚蜜月"/><span class="back-menu-item-text">伊比利亚蜜月</span></a><a class="back-menu-item" href="https://titanxxh.com/2018/09/11/russia-2018/" title="俄罗斯世界杯"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://upload.wikimedia.org/wikipedia/en/thumb/6/67/2018_FIFA_World_Cup.svg/1200px-2018_FIFA_World_Cup.svg.png" alt="俄罗斯世界杯"/><span class="back-menu-item-text">俄罗斯世界杯</span></a></div></div></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 文章</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><i class="anzhiyufont anzhiyu-icon-box-archive faa-tada" style="font-size: 0.9em;"></i><span> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/categories/"><i class="anzhiyufont anzhiyu-icon-shapes faa-tada" style="font-size: 0.9em;"></i><span> 分类</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><i class="anzhiyufont anzhiyu-icon-tags faa-tada" style="font-size: 0.9em;"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 友链</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/comments/"><i class="anzhiyufont anzhiyu-icon-envelope faa-tada" style="font-size: 0.9em;"></i><span> 留言板</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 我的</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/album/"><i class="anzhiyufont anzhiyu-icon-images faa-tada" style="font-size: 0.9em;"></i><span> 相册集</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/talks/"><i class="anzhiyufont anzhiyu-icon-file-lines faa-tada" style="font-size: 0.9em;"></i><span> 演讲</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><span> 关于</span></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/about/"><i class="anzhiyufont anzhiyu-icon-paper-plane faa-tada" style="font-size: 0.9em;"></i><span> 关于本人</span></a></li><li><a class="site-page child faa-parent animated-hover" href="javascript:toRandomPost()"><i class="anzhiyufont anzhiyu-icon-shoe-prints1 faa-tada" style="font-size: 0.9em;"></i><span> 随便逛逛</span></a></li></ul></div></div><span class="sidebar-menu-item-title">标签</span></div></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="anzhiyufont anzhiyu-icon-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="anzhiyufont anzhiyu-icon-arrows-left-right"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="anzhiyufont anzhiyu-icon-gear"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="anzhiyufont anzhiyu-icon-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i></button></div></div><div id="rightMenu"><div class="rightMenu-group rightMenu-small"><div class="rightMenu-item" id="menu-backward"><i class="anzhiyufont anzhiyu-icon-arrow-left"></i></div><div class="rightMenu-item" id="menu-forward"><i class="anzhiyufont anzhiyu-icon-arrow-right"></i></div><div class="rightMenu-item" id="menu-refresh"><i class="anzhiyufont anzhiyu-icon-arrow-rotate-right" style="font-size: 1rem;"></i></div><div class="rightMenu-item" id="menu-top"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i></div></div><div class="rightMenu-group rightMenu-line rightMenuPlugin"><div class="rightMenu-item" id="menu-copytext"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制选中文本</span></div><div class="rightMenu-item" id="menu-pastetext"><i class="anzhiyufont anzhiyu-icon-paste"></i><span>粘贴文本</span></div><a class="rightMenu-item" id="menu-commenttext"><i class="anzhiyufont anzhiyu-icon-comment-medical"></i><span>引用到评论</span></a><div class="rightMenu-item" id="menu-newwindow"><i class="anzhiyufont anzhiyu-icon-window-restore"></i><span>新窗口打开</span></div><div class="rightMenu-item" id="menu-copylink"><i class="anzhiyufont anzhiyu-icon-link"></i><span>复制链接地址</span></div><div class="rightMenu-item" id="menu-copyimg"><i class="anzhiyufont anzhiyu-icon-images"></i><span>复制此图片</span></div><div class="rightMenu-item" id="menu-downloadimg"><i class="anzhiyufont anzhiyu-icon-download"></i><span>下载此图片</span></div><div class="rightMenu-item" id="menu-newwindowimg"><i class="anzhiyufont anzhiyu-icon-window-restore"></i><span>新窗口打开图片</span></div><div class="rightMenu-item" id="menu-search"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span>站内搜索</span></div><div class="rightMenu-item" id="menu-searchBaidu"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span>百度搜索</span></div><div class="rightMenu-item" id="menu-music-toggle"><i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span></div><div class="rightMenu-item" id="menu-music-back"><i class="anzhiyufont anzhiyu-icon-backward"></i><span>切换到上一首</span></div><div class="rightMenu-item" id="menu-music-forward"><i class="anzhiyufont anzhiyu-icon-forward"></i><span>切换到下一首</span></div><div class="rightMenu-item" id="menu-music-playlist" onclick="window.open(&quot;https://y.qq.com/n/ryqq/playlist/8802438608&quot;, &quot;_blank&quot;);" style="display: none;"><i class="anzhiyufont anzhiyu-icon-radio"></i><span>查看所有歌曲</span></div><div class="rightMenu-item" id="menu-music-copyMusicName"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制歌名</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item menu-link" id="menu-randomPost"><i class="anzhiyufont anzhiyu-icon-shuffle"></i><span>随便逛逛</span></a><a class="rightMenu-item menu-link" href="/categories/"><i class="anzhiyufont anzhiyu-icon-cube"></i><span>博客分类</span></a><a class="rightMenu-item menu-link" href="/tags/"><i class="anzhiyufont anzhiyu-icon-tags"></i><span>文章标签</span></a></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item" id="menu-copy" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制地址</span></a><a class="rightMenu-item" id="menu-commentBarrage" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-message"></i><span class="menu-commentBarrage-text">关闭热评</span></a><a class="rightMenu-item" id="menu-darkmode" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i><span class="menu-darkmode-text">深色模式</span></a><a class="rightMenu-item" id="menu-translate" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-language"></i><span>轉為繁體</span></a></div></div><div id="rightmenu-mask"></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.cbd.int/@fancyapps/ui@6.1.6/dist/fancybox/fancybox.umd.js"></script><script src="https://cdn.cbd.int/instant.page@5.2.0/instantpage.js" type="module"></script><script src="https://cdn.cbd.int/vanilla-lazyload@19.1.3/dist/lazyload.iife.min.js"></script><script src="https://cdn.cbd.int/node-snackbar@0.1.16/dist/snackbar.min.js"></script><script>function panguFn () {
+  if (typeof pangu === 'object') pangu.autoSpacingPage()
+  else {
+    getScript('https://cdn.cbd.int/pangu@4.0.7/dist/browser/pangu.min.js')
+      .then(() => {
+        pangu.autoSpacingPage()
+      })
+  }
+}
+
+function panguInit () {
+  if (false){
+    GLOBAL_CONFIG_SITE.isPost && panguFn()
+  } else {
+    panguFn()
+  }
+}
+
+document.addEventListener('DOMContentLoaded', panguInit)</script><canvas id="universe"></canvas><script async src="https://npm.elemecdn.com/anzhiyu-theme-static@1.0.0/dark/dark.js"></script><script>// 消除控制台打印
+var HoldLog = console.log;
+console.log = function () {};
+let now1 = new Date();
+queueMicrotask(() => {
+  const Log = function () {
+    HoldLog.apply(console, arguments);
+  }; //在恢复前输出日志
+  const grt = new Date("09/18/2011 00:00:00"); //此处修改你的建站时间或者网站上线时间
+  now1.setTime(now1.getTime() + 250);
+  const days = (now1 - grt) / 1000 / 60 / 60 / 24;
+  const dnum = Math.floor(days);
+  const ascll = [
+    `欢迎使用安知鱼!`,
+    `生活明朗, 万物可爱`,
+    `
+        
+       █████╗ ███╗   ██╗███████╗██╗  ██╗██╗██╗   ██╗██╗   ██╗
+      ██╔══██╗████╗  ██║╚══███╔╝██║  ██║██║╚██╗ ██╔╝██║   ██║
+      ███████║██╔██╗ ██║  ███╔╝ ███████║██║ ╚████╔╝ ██║   ██║
+      ██╔══██║██║╚██╗██║ ███╔╝  ██╔══██║██║  ╚██╔╝  ██║   ██║
+      ██║  ██║██║ ╚████║███████╗██║  ██║██║   ██║   ╚██████╔╝
+      ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚═╝   ╚═╝    ╚═════╝
+        
+        `,
+    "已上线",
+    dnum,
+    "天",
+    "©2011 By 安知鱼 V1.7.1",
+  ];
+  const ascll2 = [`NCC2-036`, `调用前置摄像头拍照成功，识别为【小笨蛋】.`, `Photo captured: `, `🤪`];
+
+  setTimeout(
+    Log.bind(
+      console,
+      `\n%c${ascll[0]} %c ${ascll[1]} %c ${ascll[2]} %c${ascll[3]}%c ${ascll[4]}%c ${ascll[5]}\n\n%c ${ascll[6]}\n`,
+      "color:#425AEF",
+      "",
+      "color:#425AEF",
+      "color:#425AEF",
+      "",
+      "color:#425AEF",
+      ""
+    )
+  );
+  setTimeout(
+    Log.bind(
+      console,
+      `%c ${ascll2[0]} %c ${ascll2[1]} %c \n${ascll2[2]} %c\n${ascll2[3]}\n`,
+      "color:white; background-color:#4fd953",
+      "",
+      "",
+      'background:url("https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/tinggge.gif") no-repeat;font-size:450%'
+    )
+  );
+
+  setTimeout(Log.bind(console, "%c WELCOME %c 你好，小笨蛋.", "color:white; background-color:#4f90d9", ""));
+
+  setTimeout(
+    console.warn.bind(
+      console,
+      "%c ⚡ Powered by 安知鱼 %c 你正在访问 仙雾 的博客.",
+      "color:white; background-color:#f0ad4e",
+      ""
+    )
+  );
+
+  setTimeout(Log.bind(console, "%c W23-12 %c 你已打开控制台.", "color:white; background-color:#4f90d9", ""));
+
+  setTimeout(
+    console.warn.bind(console, "%c S013-782 %c 你现在正处于监控中.", "color:white; background-color:#d9534f", "")
+  );
+});</script><script async src="/anzhiyu/random.js"></script><div class="js-pjax"><input type="hidden" name="page-type" id="page-type" value="post"></div><script async data-pjax src="https://cdn.cbd.int/anzhiyu-theme-static@1.0.0/waterfall/waterfall.js"></script><script src="https://cdn.cbd.int/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.1.9/icon/ali_iconfont_css.css"><script src="/js/album-map.js"></script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.0.0/aplayer/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.cbd.int/anzhiyu-blog-static@1.0.1/js/APlayer.min.js"></script><script src="https://cdn.cbd.int/hexo-anzhiyu-music@1.0.1/assets/js/Meting2.min.js"></script><script src="https://cdn.cbd.int/pjax@0.2.8/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"]):not([href="/talks/"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+  // removeEventListener scroll 
+  anzhiyu.removeGlobalFnEvent('pjax')
+  anzhiyu.removeGlobalFnEvent('themeChange')
+
+  document.getElementById('rightside').classList.remove('rightside-show')
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+})
+
+document.addEventListener('pjax:error', e => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script charset="UTF-8" src="https://cdn.cbd.int/anzhiyu-theme-static@1.1.5/accesskey/accesskey.js"></script></div><div id="popup-window"><div class="popup-window-title">通知</div><div class="popup-window-divider"></div><div class="popup-window-content"><div class="popup-tip">你好呀</div><div class="popup-link"><i class="anzhiyufont anzhiyu-icon-arrow-circle-right"></i></div></div></div></body></html>
